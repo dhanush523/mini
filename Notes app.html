@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App with Login</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .login-box, .notes-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .login-box.active, .notes-box.active {
+      display: flex;
+    }
+
+    input[type="email"] {
+      padding: 10px;
+      width: 100%;
+      max-width: 350px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #43a047;
+    }
+
+    .error-message {
+      color: red;
+      margin-bottom: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .note-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .note {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 4px 4px 4px 4px rgba(0,0,0,0.1);
+      padding: 15px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .note textarea {
+      width: 100%;
+      height: 150px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .note button {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: none;
+      background: #ff4d4d;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .logout {
+      background: #f44336;
+    }
+
+    @media (max-width: 600px) {
+      .note textarea {
+        height: 120px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📝 Notes App</h1>
+
+    <!-- Login Box -->
+    <div class="login-box active" id="loginBox">
+      <input type="email" id="emailInput" placeholder="Enter your email" required>
+      <p class="error-message" id="errorMsg">Please enter a valid email address.</p>
+      <button class="btn" id="loginBtn">Login</button>
+    </div>
+
+    <!-- Notes Box -->
+    <div class="notes-box" id="notesBox">
+      <div style="display: flex; justify-content: space-between; width: 100%;">
+        <button class="btn" id="addBtn">Add Note</button>
+        <button class="btn logout" id="logoutBtn">Logout</button>
+      </div>
+      <div class="note-container" id="noteContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const loginBox = document.getElementById("loginBox");
+    const notesBox = document.getElementById("notesBox");
+    const emailInput = document.getElementById("emailInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const addBtn = document.getElementById("addBtn");
+    const noteContainer = document.getElementById("noteContainer");
+    const errorMsg = document.getElementById("errorMsg");
+
+    let currentUser = null;
+    let userNotes = {};
+
+    // Load from localStorage
+    function loadData() {
+      const stored = localStorage.getItem("userNotes");
+      userNotes = stored ? JSON.parse(stored) : {};
+    }
+
+    // Save to localStorage
+    function saveData() {
+      localStorage.setItem("userNotes", JSON.stringify(userNotes));
+    }
+
+    // Validate email
+    function validateEmail(email) {
+      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return regex.test(email);
+    }
+
+    // Display notes for current user
+    function showNotes() {
+      noteContainer.innerHTML = "";
+      const notes = userNotes[currentUser] || [];
+      notes.forEach((text, index) => {
+        const note = document.createElement("div");
+        note.classList.add("note");
+        note.innerHTML = `
+          <button onclick="deleteNote(${index})">Delete</button>
+          <textarea oninput="updateNote(${index}, this.value)">${text}</textarea>
+        `;
+        noteContainer.appendChild(note);
+      });
+    }
+
+    function addNote() {
+      userNotes[currentUser].push("");
+      saveData();
+      showNotes();
+    }
+
+    function deleteNote(index) {
+      userNotes[currentUser].splice(index, 1);
+      saveData();
+      showNotes();
+    }
+
+    function updateNote(index, value) {
+      userNotes[currentUser][index] = value;
+      saveData();
+    }
+
+    // Login button
+    loginBtn.addEventListener("click", () => {
+      const email = emailInput.value.trim().toLowerCase();
+      if (email === "") {
+        errorMsg.textContent = "Please enter your email.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      if (!validateEmail(email)) {
+        errorMsg.textContent = "Invalid email address. Please try again.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      // If valid
+      errorMsg.style.display = "none";
+      currentUser = email;
+      if (!userNotes[currentUser]) {
+        userNotes[currentUser] = [];
+      }
+      saveData();
+      loginBox.classList.remove("active");
+      notesBox.classList.add("active");
+      showNotes();
+    });
+
+    // Logout button
+    logoutBtn.addEventListener("click", () => {
+      currentUser = null;
+      loginBox.classList.add("active");
+      notesBox.classList.remove("active");
+      emailInput.value = "";
+    });
+
+    addBtn.addEventListener("click", addNote);
+
+    // Initialize
+    loadData();
+
+    // Make deleteNote & updateNote global for inline buttons
+    window.deleteNote = deleteNote;
+    window.updateNote = updateNote;
+  </script>
+</body>
+</html>

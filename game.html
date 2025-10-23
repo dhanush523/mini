@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors Game</title>
+<style>
+  * { box-sizing: border-box; margin:0; padding:0; font-family: 'Segoe UI', sans-serif; }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+  }
+
+  .container {
+    text-align: center;
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    max-width: 400px;
+    width: 90%;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+    font-size: 18px;
+  }
+
+  .choices {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+  }
+
+  .choice {
+    cursor: pointer;
+    border: 2px solid #ccc;
+    border-radius: 15px;
+    padding: 10px;
+    transition: transform 0.2s, border-color 0.2s;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    background-color: #f0f0f0;
+  }
+
+  .choice:hover {
+    transform: scale(1.1);
+    border-color: #ff8c00;
+  }
+
+  .result {
+    margin-bottom: 20px;
+    min-height: 70px;
+    font-size: 18px;
+  }
+
+  #reset {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    background-color: #ff8c00;
+    color: white;
+  }
+
+  @media (max-width: 400px) {
+    .choices {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Rock Paper Scissors</h1>
+
+  <div class="scoreboard">
+    <div>User: <span id="user-score">0</span></div>
+    <div>Computer: <span id="computer-score">0</span></div>
+  </div>
+
+  <div class="choices">
+    <div class="choice" data-choice="rock">✊</div>
+    <div class="choice" data-choice="paper">✋</div>
+    <div class="choice" data-choice="scissors">✌</div>
+  </div>
+
+  <div class="result" id="result">Make your move!</div>
+
+  <button id="reset">Reset Game</button>
+</div>
+
+<script>
+const choices = document.querySelectorAll('.choice');
+const resultDiv = document.getElementById('result');
+const userScoreSpan = document.getElementById('user-score');
+const computerScoreSpan = document.getElementById('computer-score');
+const resetBtn = document.getElementById('reset');
+
+let userScore = 0;
+let computerScore = 0;
+const maxScore = 10;
+
+const options = ['rock', 'paper', 'scissors'];
+const emojiMap = {rock: '✊', paper: '✋', scissors: '✌'};
+
+choices.forEach(choice => {
+  choice.addEventListener('click', () => {
+    if (userScore >= maxScore || computerScore >= maxScore) return; // Stop after 10 points
+
+    const userChoice = choice.getAttribute('data-choice');
+    const computerChoice = options[Math.floor(Math.random() * options.length)];
+
+    const winner = checkWinner(userChoice, computerChoice);
+
+    if (winner === 'user') userScore++;
+    else if (winner === 'computer') computerScore++;
+
+    userScoreSpan.textContent = userScore;
+    computerScoreSpan.textContent = computerScore;
+
+    resultDiv.innerHTML = `
+      You chose: ${emojiMap[userChoice]} <br>
+      Computer chose: ${emojiMap[computerChoice]} <br>
+      ${winner === 'draw' ? "It's a Draw!" : winner === 'user' ? "You Win this Round! 🎉" : "Computer Wins this Round! 😢"}
+    `;
+
+    choice.style.transform = 'scale(1.2)';
+    setTimeout(() => choice.style.transform = 'scale(1)', 200);
+
+    // ✅ Corrected game winner messages
+    if (userScore >= maxScore) {
+      resultDiv.innerHTML += `<br><strong>🎉 You reached 10 points! You Won the Game! 🎉</strong>`;
+    }
+    if (computerScore >= maxScore) {
+      resultDiv.innerHTML += `<br><strong>😢 Computer reached 10 points! You Lost the Game! 😢</strong>`;
+    }
+  });
+});
+
+resetBtn.addEventListener('click', () => {
+  userScore = 0;
+  computerScore = 0;
+  userScoreSpan.textContent = userScore;
+  computerScoreSpan.textContent = computerScore;
+  resultDiv.textContent = 'Make your move!';
+});
+
+function checkWinner(user, computer) {
+  if (user === computer) return 'draw';
+  if (
+    (user === 'rock' && computer === 'scissors') ||
+    (user === 'paper' && computer === 'rock') ||
+    (user === 'scissors' && computer === 'paper')
+  ) return 'user';
+  return 'computer';
+}
+</script>
+</body>
+</html>

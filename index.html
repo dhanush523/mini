@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Styled View Button</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #f9f9f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .view-btn {
+      background-color: #007bff;
+      color: #fff;
+      border: 2px solid transparent;
+      box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .view-btn:hover {
+      background-color: #0056b3;
+      border-color: #004a99;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    /* Optional: Mobile-friendly size */
+    @media (max-width: 600px) {
+      .view-btn {
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="gallery.html" class="btn view-btn">View</a>
+    <a href="Clock.html" class="btn view-btn">View</a>
+
+      <a href="Calculator.html" class="btn view-btn">View</a>
+
+        <a href="Contact form.html" class="btn view-btn">View</a>
+  <a href="Notes app.html" class="btn view-btn">View</a>
+  <a href="resture.html" class="btn view-btn">View</a>
+  <a href="date.html" class="btn view-btn">View</a>
+  <a href="dice.html" class="btn view-btn">View</a>
+  <a href="game.html" class="btn view-btn">View</a>
+
+
+</body>
+</html>

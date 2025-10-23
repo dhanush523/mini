@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dice Roller</title>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      text-align: center;
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    #dice {
+      font-size: 100px;
+      margin: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      font-size: 18px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    /* Small bounce animation */
+    .roll {
+      transform: rotate(360deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎲 Dice Roller 🎲</h1>
+    <div id="dice">⚀</div>
+    <button id="rollBtn">Roll Dice</button>
+  </div>
+
+  <script>
+    const rollBtn = document.getElementById('rollBtn');
+    const dice = document.getElementById('dice');
+    const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    rollBtn.addEventListener('click', () => {
+      // Add rolling animation
+      dice.classList.add('roll');
+
+      // Remove animation after it ends
+      setTimeout(() => {
+        dice.classList.remove('roll');
+      }, 300);
+
+      // Generate random number
+      const randomNum = Math.floor(Math.random() * 6);
+      dice.textContent = diceFaces[randomNum];
+    });
+  </script>
+</body>
+</html>

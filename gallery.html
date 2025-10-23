@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Gallery</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f5f7ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .gallery img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Popup (Lightbox) */
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .popup.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .popup img {
+      width: 90%;
+      max-width: 600px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      animation: zoomIn 0.3s ease;
+    }
+
+    .popup span {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      font-size: 30px;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 22px;
+      }
+      .gallery img {
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🖼 Image Gallery</h1>
+
+  <div class="gallery">
+    <img src="https://picsum.photos/id/1015/600/400" alt="Nature 1">
+    <img src="https://picsum.photos/id/1016/600/400" alt="Nature 2">
+    <img src="https://picsum.photos/id/1014/600/400" alt="Nature 3">
+    <img src="https://picsum.photos/id/1018/600/400" alt="Nature 4">
+    <img src="https://picsum.photos/id/1019/600/400" alt="Nature 5">
+    <img src="https://picsum.photos/id/1020/600/400" alt="Nature 6">
+    <img src="https://picsum.photos/id/1021/600/400" alt="Nature 1">
+    <img src="https://picsum.photos/id/1022/600/400" alt="Nature 2">
+    <img src="https://picsum.photos/id/1023/600/400" alt="Nature 3">
+    <img src="https://picsum.photos/id/1024/600/400" alt="Nature 4">
+    <img src="https://picsum.photos/id/1025/600/400" alt="Nature 5">
+    <img src="https://picsum.photos/id/1026/600/400" alt="Nature 6">
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <span id="closeBtn">&times;</span>
+    <img src="" alt="Preview" id="popupImg">
+  </div>
+
+  <script>
+    const galleryImages = document.querySelectorAll(".gallery img");
+    const popup = document.getElementById("popup");
+    const popupImg = document.getElementById("popupImg");
+    const closeBtn = document.getElementById("closeBtn");
+
+    galleryImages.forEach(img => {
+      img.addEventListener("click", () => {
+        popupImg.src = img.src;
+        popup.classList.add("active");
+      });
+    });
+
+    closeBtn.addEventListener("click", () => {
+      popup.classList.remove("active");
+    });
+
+    popup.addEventListener("click", (e) => {
+      if (e.target === popup) {
+        popup.classList.remove("active");
+      }
+    });
+  </script>
+</body>
+</html>

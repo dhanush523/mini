@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grocery List with Categories 🛒</title>
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; font-family: Arial, sans-serif; }
+    body { background: #f0f0f0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding:20px; }
+    .container { background:#fff; padding:20px; width:95%; max-width:550px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+    h1 { margin-bottom:15px; color:#333; text-align:center; }
+    form { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+    input, select { flex:1; padding:10px; border:1px solid #ccc; border-radius:5px; font-size:16px; }
+    button { padding:10px 15px; border:none; background:#28a745; color:white; font-size:16px; cursor:pointer; border-radius:5px; }
+    button:hover { background:#218838; }
+    #search { margin-bottom:10px; padding:8px; width:100%; font-size:16px; border:1px solid #ccc; border-radius:5px; }
+    ul { list-style:none; padding:0; }
+    li { margin-bottom:10px; padding:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center; cursor:grab; flex-wrap:wrap; gap:5px; }
+    li span { flex:1; }
+    li.bought { text-decoration: line-through; opacity:0.6; }
+    li button { margin-left:5px; padding:5px 8px; border-radius:5px; cursor:pointer; border:none; color:white; font-size:14px; }
+    .delete-btn { background:#dc3545; } .delete-btn:hover{background:#c82333;}
+    .edit-btn { background:#ffc107; color:#333; } .edit-btn:hover{background:#e0a800;}
+    .bought-btn { background:#007bff; } .bought-btn:hover{background:#0069d9;}
+    #clear-btn { margin-top:10px; background:#6c757d; width:100%; border-radius:5px; }
+    #clear-btn:hover{ background:#5a6268; }
+    #total { font-weight:bold; margin-top:10px; color:#555; }
+    .Fruits{background:#ffe0e0;} .Vegetables{background:#e0ffe0;} .Dairy{background:#e0f0ff;} .Others{background:#fff0e0;}
+    @media(max-width:500px){ input, select, button{ font-size:14px; padding:8px; } li{ font-size:14px; padding:8px; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Grocery List 🛒</h1>
+
+  <form id="grocery-form">
+    <input type="text" id="grocery-name" placeholder="Item name" required>
+    <input type="number" id="grocery-qty" placeholder="Quantity (kg)" min="0.01" step="0.01" required>
+    <select id="grocery-category" required>
+      <option value="">Category</option>
+      <option value="Fruits">Fruits</option>
+      <option value="Vegetables">Vegetables</option>
+      <option value="Dairy">Dairy</option>
+      <option value="Others">Others</option>
+    </select>
+    <button type="submit">Add</button>
+  </form>
+
+  <input type="text" id="search" placeholder="Search by name or category...">
+
+  <ul id="grocery-list"></ul>
+
+  <div id="total">Total: 0 kg</div>
+  <button id="clear-btn">Clear All</button>
+</div>
+
+<script>
+const form = document.getElementById('grocery-form');
+const nameInput = document.getElementById('grocery-name');
+const qtyInput = document.getElementById('grocery-qty');
+const categoryInput = document.getElementById('grocery-category');
+const list = document.getElementById('grocery-list');
+const clearBtn = document.getElementById('clear-btn');
+const totalDiv = document.getElementById('total');
+const searchInput = document.getElementById('search');
+
+let items = JSON.parse(localStorage.getItem('groceryItems')) || [];
+items.forEach(item => addItemToDOM(item));
+updateTotal();
+
+// Add new item
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const name=nameInput.value.trim();
+  const qty=parseFloat(qtyInput.value);
+  const category=categoryInput.value;
+  if(name && qty>0 && category){
+    const item={id:Date.now(), name, qty, category, bought:false};
+    items.push(item);
+    addItemToDOM(item);
+    updateLocalStorage();
+    updateTotal();
+    form.reset();
+  }
+});
+
+// Add item to DOM
+function addItemToDOM(item){
+  const li=document.createElement('li');
+  li.classList.add(item.category);
+  li.setAttribute('draggable','true');
+  if(item.bought) li.classList.add('bought');
+
+  const span=document.createElement('span');
+  span.textContent=`${item.name} - ${item.qty} kg (${item.category})`;
+  li.appendChild(span);
+
+  const boughtBtn=document.createElement('button');
+  boughtBtn.textContent=item.bought?'Unbuy':'Bought';
+  boughtBtn.className='bought-btn';
+  boughtBtn.onclick=()=>{
+    item.bought=!item.bought;
+    li.classList.toggle('bought');
+    boughtBtn.textContent=item.bought?'Unbuy':'Bought';
+    updateLocalStorage();
+  };
+  li.appendChild(boughtBtn);
+
+  const editBtn=document.createElement('button');
+  editBtn.textContent='Edit';
+  editBtn.className='edit-btn';
+  editBtn.onclick=()=>{
+    const newName=prompt('Edit item name:',item.name);
+    const newQty=parseFloat(prompt('Edit quantity (kg):',item.qty));
+    const newCategory=prompt('Edit category (Fruits, Vegetables, Dairy, Others):',item.category);
+    if(newName && newQty>0 && newCategory){
+      item.name=newName;
+      item.qty=newQty;
+      item.category=newCategory;
+      span.textContent=`${item.name} - ${item.qty} kg (${item.category})`;
+      li.className=item.category;
+      li.appendChild(boughtBtn); li.appendChild(editBtn); li.appendChild(deleteBtn);
+      updateLocalStorage();
+      updateTotal();
+    }
+  };
+  li.appendChild(editBtn);
+
+  const deleteBtn=document.createElement('button');
+  deleteBtn.textContent='Delete';
+  deleteBtn.className='delete-btn';
+  deleteBtn.onclick=()=>{
+    li.remove();
+    items=items.filter(i=>i.id!==item.id);
+    updateLocalStorage();
+    updateTotal();
+  };
+  li.appendChild(deleteBtn);
+
+  list.appendChild(li);
+
+  li.addEventListener('dragstart', dragStart);
+  li.addEventListener('dragover', dragOver);
+  li.addEventListener('drop', drop);
+  li.addEventListener('dragend', dragEnd);
+}
+
+// LocalStorage
+function updateLocalStorage(){ localStorage.setItem('groceryItems',JSON.stringify(items)); }
+
+// Clear all
+clearBtn.addEventListener('click',()=>{
+  if(confirm('Are you sure you want to clear all items?')){
+    list.innerHTML='';
+    items=[];
+    updateLocalStorage();
+    updateTotal();
+  }
+});
+
+// Update total
+function updateTotal(){
+  const totalQty=items.reduce((sum,item)=>sum+item.qty,0);
+  totalDiv.textContent=`Total: ${totalQty.toFixed(2)} kg`;
+}
+
+// Drag-and-drop
+let draggedItem=null;
+function dragStart(e){ draggedItem=e.target; setTimeout(()=>draggedItem.style.display='none',0);}
+function dragOver(e){ e.preventDefault(); const target=e.target.closest('li'); if(target && target!==draggedItem){ list.insertBefore(draggedItem,target.nextSibling);}}
+function drop(e){ e.preventDefault(); draggedItem.style.display='flex'; updateOrder();}
+function dragEnd(){ draggedItem.style.display='flex'; draggedItem=null;}
+function updateOrder(){
+  const updatedItems=[];
+  list.querySelectorAll('li').forEach(li=>{
+    const text=li.querySelector('span').textContent;
+    const match=items.find(i=>`${i.name} - ${i.qty} kg (${i.category})`===text);
+    if(match) updatedItems.push(match);
+  });
+  items=updatedItems;
+  updateLocalStorage();
+}
+
+// Search / Filter
+searchInput.addEventListener('input',()=>{
+  const query=searchInput.value.toLowerCase();
+  list.querySelectorAll('li').forEach(li=>{
+    const text=li.querySelector('span').textContent.toLowerCase();
+    li.style.display=text.includes(query)?'flex':'none';
+  });
+});
+</script>
+
+</body>
+</html>

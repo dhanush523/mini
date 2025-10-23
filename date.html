@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Date Difference Calculator</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: scale(1.02);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    input[type="date"]:focus {
+      border-color: #9face6;
+      outline: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #calculateBtn {
+      background-color: #6a67ce;
+      color: white;
+    }
+
+    #calculateBtn:hover {
+      background-color: #857fe0;
+      transform: scale(1.03);
+    }
+
+    #resetBtn {
+      background-color: #e74c3c;
+      color: white;
+    }
+
+    #resetBtn:hover {
+      background-color: #ff6b5c;
+      transform: scale(1.03);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      color: #333;
+      font-weight: 500;
+      line-height: 1.5em;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px 20px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      button, input[type="date"] {
+        font-size: 0.95rem;
+        padding: 10px;
+      }
+
+      #result {
+        font-size: 1rem;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📅 Date Difference</h1>
+    <p>Select two dates to find the difference:</p>
+
+    <input type="date" id="date1">
+    <input type="date" id="date2">
+
+    <div class="btn-group">
+      <button id="calculateBtn">Calculate</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const date1 = document.getElementById('date1');
+    const date2 = document.getElementById('date2');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const result = document.getElementById('result');
+
+    calculateBtn.addEventListener('click', () => {
+      const d1 = new Date(date1.value);
+      const d2 = new Date(date2.value);
+
+      if (!date1.value || !date2.value) {
+        result.textContent = "⚠ Please select both dates!";
+        return;
+      }
+
+      if (d2 < d1) {
+        result.textContent = "⚠ The second date must be later than the first.";
+        return;
+      }
+
+      // Calculate total days difference
+      const diffTime = Math.abs(d2 - d1);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      // Calculate years, months, days difference
+      let years = d2.getFullYear() - d1.getFullYear();
+      let months = d2.getMonth() - d1.getMonth();
+      let days = d2.getDate() - d1.getDate();
+
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(d2.getFullYear(), d2.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      result.innerHTML = `
+        ✅ Total difference: <b>${diffDays}</b> day(s) <br>
+        📅That’s about <b>${years}</b> year(s), <b>${months}</b> month(s), and <b>${days}</b> day(s).
+      `;
+    });
+
+    // Reset button logic
+    resetBtn.addEventListener('click', () => {
+      date1.value = '';
+      date2.value = '';
+      result.textContent = '';
+    });
+  </script>
+
+</body>
+</html>

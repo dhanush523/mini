@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Planner 📝</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif; }
+  body { background:#f0f0f0; display:flex; justify-content:center; padding:20px; }
+  .container { background:#fff; padding:20px; width:95%; max-width:600px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+  h1 { text-align:center; margin-bottom:15px; color:#333; }
+  form { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+  input, select { flex:1; padding:10px; border:1px solid #ccc; border-radius:5px; font-size:16px; }
+  button { padding:10px 15px; border:none; background:#28a745; color:white; font-size:16px; cursor:pointer; border-radius:5px; }
+  button:hover{background:#218838;}
+  #search{margin-bottom:10px;padding:8px;width:100%; font-size:16px;border:1px solid #ccc;border-radius:5px;}
+  ul{list-style:none;padding:0;}
+  li{background:#f9f9f9;margin-bottom:10px;padding:10px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;}
+  li.completed{ text-decoration:line-through; opacity:0.6; }
+  li span{ flex:1; }
+  li button{ margin-left:5px; padding:5px 8px; border-radius:5px; cursor:pointer; border:none; color:white; font-size:14px; }
+  .delete-btn{background:#dc3545;} .delete-btn:hover{background:#c82333;}
+  .edit-btn{background:#ffc107;color:#333;} .edit-btn:hover{background:#e0a800;}
+  .done-btn{background:#007bff;} .done-btn:hover{background:#0069d9;}
+  #clear-btn{margin-top:10px;background:#6c757d;width:100%;border-radius:5px;} #clear-btn:hover{background:#5a6268;}
+  @media(max-width:500px){ input,select,button{font-size:14px;padding:8px;} li{font-size:14px;padding:8px;} }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Study Planner 📝</h1>
+
+  <form id="task-form">
+    <input type="text" id="task-subject" placeholder="Subject/Topic" required>
+    <input type="date" id="task-deadline" required>
+    <select id="task-priority" required>
+      <option value="">Priority</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <button type="submit">Add</button>
+  </form>
+
+  <input type="text" id="search" placeholder="Search by subject/topic...">
+
+  <ul id="task-list"></ul>
+
+  <button id="clear-btn">Clear All Tasks</button>
+</div>
+
+<script>
+const form = document.getElementById('task-form');
+const subjectInput = document.getElementById('task-subject');
+const deadlineInput = document.getElementById('task-deadline');
+const priorityInput = document.getElementById('task-priority');
+const list = document.getElementById('task-list');
+const clearBtn = document.getElementById('clear-btn');
+const searchInput = document.getElementById('search');
+
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+tasks.forEach(task => addTaskToDOM(task));
+
+// Add task
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const subject=subjectInput.value.trim();
+  const deadline=deadlineInput.value;
+  const priority=priorityInput.value;
+  if(subject && deadline && priority){
+    const task={id:Date.now(), subject, deadline, priority, completed:false};
+    tasks.push(task);
+    addTaskToDOM(task);
+    updateLocalStorage();
+    form.reset();
+  }
+});
+
+// Add task to DOM
+function addTaskToDOM(task){
+  const li=document.createElement('li');
+  if(task.completed) li.classList.add('completed');
+
+  const span=document.createElement('span');
+  span.textContent=`${task.subject} - Due: ${task.deadline} [${task.priority}]`;
+  li.appendChild(span);
+
+  const doneBtn=document.createElement('button');
+  doneBtn.textContent=task.completed?'Undo':'Done';
+  doneBtn.className='done-btn';
+  doneBtn.onclick=()=>{
+    task.completed=!task.completed;
+    li.classList.toggle('completed');
+    doneBtn.textContent=task.completed?'Undo':'Done';
+    updateLocalStorage();
+  };
+  li.appendChild(doneBtn);
+
+  const editBtn=document.createElement('button');
+  editBtn.textContent='Edit';
+  editBtn.className='edit-btn';
+  editBtn.onclick=()=>{
+    const newSubject=prompt('Edit Subject/Topic:',task.subject);
+    const newDeadline=prompt('Edit Deadline (YYYY-MM-DD):',task.deadline);
+    const newPriority=prompt('Edit Priority (High, Medium, Low):',task.priority);
+    if(newSubject && newDeadline && newPriority){
+      task.subject=newSubject;
+      task.deadline=newDeadline;
+      task.priority=newPriority;
+      span.textContent=`${task.subject} - Due: ${task.deadline} [${task.priority}]`;
+      updateLocalStorage();
+    }
+  };
+  li.appendChild(editBtn);
+
+  const deleteBtn=document.createElement('button');
+  deleteBtn.textContent='Delete';
+  deleteBtn.className='delete-btn';
+  deleteBtn.onclick=()=>{
+    li.remove();
+    tasks=tasks.filter(t=>t.id!==task.id);
+    updateLocalStorage();
+  };
+  li.appendChild(deleteBtn);
+
+  list.appendChild(li);
+}
+
+// LocalStorage
+function updateLocalStorage(){ localStorage.setItem('tasks',JSON.stringify(tasks)); }
+
+// Clear all
+clearBtn.addEventListener('click',()=>{
+  if(confirm('Are you sure you want to clear all tasks?')){
+    list.innerHTML='';
+    tasks=[];
+    updateLocalStorage();
+  }
+});
+
+// Search
+searchInput.addEventListener('input',()=>{
+  const query=searchInput.value.toLowerCase();
+  list.querySelectorAll('li').forEach(li=>{
+    const text=li.querySelector('span').textContent.toLowerCase();
+    li.style.display=text.includes(query)?'flex':'none';
+  });
+});
+</script>
+
+</body>
+</html>
