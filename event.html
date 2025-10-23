@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Invitation</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .invitation-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      transition: 0.3s ease;
+    }
+
+    img {
+      width: 100%;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #ff6b6b;
+      margin-bottom: 10px;
+      font-size: 26px;
+    }
+
+    h2 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    p {
+      font-size: 15px;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .date-time {
+      background: #ff6b6b;
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+    }
+
+    .count-box {
+      background: #fff5f5;
+      color: #ff6b6b;
+      padding: 10px;
+      border-radius: 10px;
+      width: 70px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .count-box span {
+      display: block;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .count-box small {
+      font-size: 12px;
+      color: #333;
+    }
+
+    .rsvp-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #ff6b6b;
+      color: white;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .rsvp-btn:hover {
+      background: #e85c5c;
+      transform: scale(1.05);
+    }
+
+    /* ✅ Mobile Responsive Styling */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .invitation-card {
+        padding: 20px;
+        border-radius: 15px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      h2 {
+        font-size: 16px;
+      }
+
+      p {
+        font-size: 14px;
+      }
+
+      .date-time {
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      .count-box {
+        width: 60px;
+        padding: 8px;
+      }
+
+      .count-box span {
+        font-size: 18px;
+      }
+
+      .count-box small {
+        font-size: 11px;
+      }
+
+      .rsvp-btn {
+        font-size: 14px;
+        padding: 8px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="invitation-card">
+    <img src="party.jpg" alt="Event Image" />
+    <h1>You're Invited!</h1>
+    <h2>Annual Celebration Party 🎉</h2>
+    <p>Join us for an evening of music, fun, and celebration!</p>
+
+    <div class="date-time">
+      📅 25th October 2025<br />
+      🕖 7:00 PM onwards<br />
+      📍 Chennai, Tamil Nadu
+    </div>
+
+    <!-- Countdown Timer -->
+    <div class="countdown">
+      <div class="count-box">
+        <span id="days">00</span>
+        <small>Days</small>
+      </div>
+      <div class="count-box">
+        <span id="hours">00</span>
+        <small>Hours</small>
+      </div>
+      <div class="count-box">
+        <span id="minutes">00</span>
+        <small>Minutes</small>
+      </div>
+      <div class="count-box">
+        <span id="seconds">00</span>
+        <small>Seconds</small>
+      </div>
+    </div>
+
+    <a href="https://maps.app.goo.gl/pWPQS6MmpwT1EUW2A?g_st=ac" class="rsvp-btn">View Location</a>
+  </div>
+
+  <script>
+    // Set the date and time of your event
+    const eventDate = new Date("October 25, 2025 19:00:00").getTime();
+
+    const countdown = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = eventDate - now;
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = days;
+      document.getElementById("hours").textContent = hours;
+      document.getElementById("minutes").textContent = minutes;
+      document.getElementById("seconds").textContent = seconds;
+
+      // If event time has passed
+      if (distance < 0) {
+        clearInterval(countdown);
+        document.querySelector(".countdown").innerHTML = "<p style='color:#ff6b6b;font-weight:bold;'>🎉 The Event Has Started! 🎉</p>";
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

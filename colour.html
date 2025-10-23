@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>50 Color Palette</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f0f0f0;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .color-box {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+
+    .color-box:hover {
+      transform: scale(1.1);
+    }
+
+    .copy-msg {
+      margin-top: 15px;
+      color: green;
+      font-weight: bold;
+      font-size: 14px;
+      height: 20px;
+    }
+
+    @media(max-width: 500px){
+      .color-box {
+        width: 80px;
+        height: 80px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎨 50 Color Palette</h1>
+  <div class="palette" id="palette"></div>
+  <div class="copy-msg" id="copyMsg"></div>
+
+  <script>
+    const colors = [
+      "#FF6B6B","#FF9472","#FFD93D","#6BCB77","#4D96FF",
+      "#843b62","#FF7F50","#20B2AA","#FFA07A","#9370DB",
+      "#FF4500","#DA70D6","#ADFF2F","#40E0D0","#FF69B4",
+      "#8A2BE2","#7FFF00","#00CED1","#DC143C","#FF8C00",
+      "#00FA9A","#8B008B","#FF1493","#7CFC00","#00BFFF",
+      "#FF6347","#BA55D3","#32CD32","#48D1CC","#FF00FF",
+      "#9932CC","#00FF7F","#FF69B4","#00FFFF","#FF4500",
+      "#D2691E","#00CED1","#FF1493","#ADFF2F","#FF6347",
+      "#8A2BE2","#FF7F50","#00FA9A","#20B2AA","#FF00FF",
+      "#32CD32","#BA55D3","#FFD700","#00BFFF","#FF69B4"
+    ];
+
+    const palette = document.getElementById("palette");
+    const copyMsg = document.getElementById("copyMsg");
+
+    colors.forEach(color => {
+      const box = document.createElement("div");
+      box.className = "color-box";
+      box.style.backgroundColor = color;
+      box.textContent = color;
+      box.addEventListener("click", () => {
+        navigator.clipboard.writeText(color);
+        copyMsg.textContent = `${color} copied!`;
+        setTimeout(() => copyMsg.textContent = '', 2000);
+      });
+      palette.appendChild(box);
+    });
+  </script>
+
+</body>
+</html>

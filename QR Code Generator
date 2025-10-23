@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Event Poster</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .poster {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      text-align: center;
+      max-width: 600px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      transition: 0.4s ease;
+    }
+
+    .poster:hover {
+      transform: scale(1.02);
+    }
+
+    .college-name {
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      color: #ffd700;
+      font-weight: 600;
+    }
+
+    .event-title {
+      font-size: 2.5rem;
+      margin: 15px 0;
+      color: #fff;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+    }
+
+    .event-details {
+      margin: 15px 0;
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+
+    .highlight {
+      color: #00e6ff;
+      font-weight: 600;
+    }
+
+    .date-time {
+      margin: 20px 0;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 15px;
+      line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: #00c6ff;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #0072ff;
+    }
+
+    @media (max-width: 600px) {
+      .poster {
+        padding: 20px;
+      }
+      .event-title {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="poster">
+    <div class="college-name">🎓 Vel Tech Rangu Sanku Arts College</div>
+    <h1 class="event-title">CULTURAL FEST 2025</h1>
+    <p class="event-details">
+      Join us for an unforgettable celebration filled with <span class="highlight">music, dance, art, and fun!</span><br>
+      Let’s showcase your talent and creativity!
+    </p>
+
+    <div class="date-time">
+      📅 <strong>25th October 2025</strong><br>
+      🕖 7:00 PM onwards<br>
+      📍 Chennai, Tamil Nadu
+    </div>
+
+    <a href="#" class="btn">Register Now</a>
+  </div>
+
+</body>
+</html>

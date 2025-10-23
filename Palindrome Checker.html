@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palindrome Checker</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      color: #0078ff;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #0078ff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #005fcc;
+    }
+
+    p {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔁 Palindrome Checker</h1>
+    <input type="text" id="textInput" placeholder="Enter text here">
+    <br>
+    <button onclick="checkPalindrome()">Check</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    function checkPalindrome() {
+      const text = document.getElementById("textInput").value;
+      const cleanedText = text.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const reversedText = cleanedText.split('').reverse().join('');
+
+      const result = document.getElementById("result");
+      if (cleanedText === '') {
+        result.textContent = "⚠️ Please enter some text.";
+        result.style.color = "#e63946";
+      } else if (cleanedText === reversedText) {
+        result.textContent = "✅ It's a palindrome!";
+        result.style.color = "green";
+      } else {
+        result.textContent = "❌ Not a palindrome.";
+        result.style.color = "#e63946";
+      }
+    }
+  </script>
+</body>
+</html>
